@@ -1,6 +1,6 @@
 module github.com/go-make-bytes/trust-anchor
 
-go 1.27.4
+go 1.27.5
 
 require (
 	azugo.io/opentelemetry v0.50.0 // indirect
@@ -79,8 +79,8 @@ require (
 	go.opentelemetry.io/proto/otlp v1.11.1 // indirect
 	go.uber.org/atomic v1.12.0 // indirect
 	go.uber.org/multierr v1.11.0 // indirect
-	golang.org/x/crypto v0.59.0 // indirect
-	golang.org/x/net v0.62.0 // indirect
+	golang.org/x/crypto v0.60.0 // indirect
+	golang.org/x/net v0.64.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect
 	golang.org/x/text v0.44.0 // indirect
@@ -96,7 +96,7 @@ require (
 	azugo.io/core v0.50.1
 	github.com/VictoriaMetrics/metrics v1.45.0
 	github.com/beevik/etree v1.8.1
-	github.com/gmb-lib/go-authbyte v0.46.0
+	github.com/gmb-lib/go-authbyte v0.50.0
 	github.com/gmb-lib/go-platform-kit v1.13.0
 	github.com/gmb-lib/go-sec-events v1.3.0
 	github.com/go-quicktest/qt v1.102.0
