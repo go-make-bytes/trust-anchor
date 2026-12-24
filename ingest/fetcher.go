@@ -146,7 +146,7 @@ func (f *Fetcher) Fetch(ctx context.Context, rawURL string) ([]byte, error) {
 		return nil, fmt.Errorf("%w: host %q not in allow-list", ErrEgressBlocked, u.Hostname())
 	}
 
-	reqCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), f.timeout)
+	reqCtx, cancel := context.WithTimeout(detach(ctx), f.timeout)
 	defer cancel()
 
 	req, err := http.NewRequestWithContext(reqCtx, http.MethodGet, rawURL, nil)

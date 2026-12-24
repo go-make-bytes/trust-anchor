@@ -10,6 +10,8 @@ import (
 	"time"
 
 	"azugo.io/azugo"
+	"github.com/gmb-lib/go-platform-kit/propagation"
+	"go.opentelemetry.io/otel/trace"
 	"go.uber.org/zap"
 
 	"github.com/go-make-bytes/trust-anchor/events"
@@ -190,7 +192,7 @@ func (m *Manager) SetRefresher(r Refresher) {
 // edited declaration immediately; Refresh runs the same reconcile before
 // every cycle. Reports whether anything changed.
 func (m *Manager) ReconcileDeclared(ctx context.Context) bool {
-	ctx = context.WithoutCancel(ctx)
+	ctx = detach(ctx)
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	_, changed, rep := m.reconcileDeclared(ctx, m.active.Load())
@@ -257,7 +259,7 @@ type RefreshOutcome struct {
 func (m *Manager) Refresh(ctx context.Context) RefreshOutcome {
 	// Detach: ctx may be (derived from) a pooled request context, and
 	// persistence must not be cancelled halfway by a disconnecting client.
-	ctx = context.WithoutCancel(ctx)
+	ctx = detach(ctx)
 
 	// Registered first so it runs last, after the lock is released: whoever
 	// waits on Refreshed sees the snapshot this call leaves behind.
@@ -450,13 +452,22 @@ func (m *Manager) ApprovePending(ctx *azugo.Context, fingerprint, actor string) 
 }
 
 // detach derives a cancellation-free context from a (possibly nil, possibly
-// pooled) request context — persistence must never be cancelled by a
-// disconnecting client, and timeout watchers must not race pooled contexts.
-func detach(ctx *azugo.Context) context.Context {
-	if ctx == nil {
+// request) context — persistence must never be cancelled by a disconnecting
+// client, and timeout watchers must not race pooled contexts. A request's
+// context is pooled and reused for later requests, so nothing of it is kept:
+// its values answer only while the request runs, and the trace span and the
+// correlation id are copied to stay readable after it.
+func detach(ctx context.Context) context.Context {
+	if c, ok := ctx.(*azugo.Context); ctx == nil || (ok && c == nil) {
 		return context.Background()
 	}
-	return context.WithoutCancel(ctx)
+	req := azugo.RequestContext(ctx)
+	if req == nil {
+		return context.WithoutCancel(ctx)
+	}
+	out := context.WithoutCancel(req.Unpooled())
+	out = trace.ContextWithSpan(out, trace.SpanFromContext(ctx))
+	return propagation.WithCorrelationID(out, propagation.CorrelationID(ctx))
 }
 
 // cloneSnapshot deep-copies a snapshot via JSON (snapshots are small — tens
