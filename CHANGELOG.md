@@ -3,6 +3,22 @@
 Notable changes to this service, newest first, per release. This file is written for whoever
 runs the service or integrates against it.
 
+## v0.9.1
+
+- **A request's trace no longer carries the caller's address** (`client.address`, `network.peer.address`,
+  `network.peer.port`). The request log keeps it (`source.ip`). A dashboard or a query that reads it from a trace finds
+  nothing.
+- **In a logged address the values of sign-in parameters read `[REDACTED]`**: `state`, `code`, `nonce`, `ticket`, tokens
+  and the like; their names stay.
+- **Only a token typed as an access token (`at+jwt`) is accepted**; any other is refused with `401`. An authorization
+  server that types its access tokens so needs no change.
+- **While the authorization server's keys cannot be fetched, a request is answered `503`**, no longer `401`.
+- A client error with no title of its own carries its status's name in place of "Internal server error".
+- **The database driver is pgx v5.14.1** (was v5.13.0), with its security fixes. A database address with
+  `sslmode=verify-ca` and no root certificate now also has the host's name checked, and PostgreSQL 14 is no longer
+  supported.
+- go-platform-kit v1.18.0 (was v1.16.0), go-authbyte v0.56.0 (was v0.54.0).
+
 ## v0.9.0
 
 ### Changed

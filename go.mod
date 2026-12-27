@@ -4,7 +4,7 @@ go 1.27.5
 
 require (
 	azugo.io/opentelemetry v0.53.1 // indirect
-	github.com/cenkalti/backoff/v7 v7.1.1 // indirect
+	github.com/cenkalti/backoff/v7 v7.1.4 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/dgraph-io/ristretto/v2 v2.4.2 // indirect
 	github.com/dustin/go-humanize v1.1.0 // indirect
@@ -95,11 +95,11 @@ require (
 	azugo.io/core v0.52.3
 	github.com/VictoriaMetrics/metrics v1.45.1
 	github.com/beevik/etree v1.8.1
-	github.com/gmb-lib/go-authbyte v0.54.0
-	github.com/gmb-lib/go-platform-kit v1.16.0
+	github.com/gmb-lib/go-authbyte v0.56.0
+	github.com/gmb-lib/go-platform-kit v1.18.0
 	github.com/gmb-lib/go-sec-events v1.5.0
 	github.com/go-quicktest/qt v1.102.0
-	github.com/jackc/pgx/v5 v5.13.0
+	github.com/jackc/pgx/v5 v5.14.1
 	github.com/lafriks/go-xmldsig/v2 v2.4.0
 	github.com/minio/minio-go/v7 v7.4.1
 	github.com/spf13/cobra v1.10.2
