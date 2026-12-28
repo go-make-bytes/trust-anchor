@@ -36,8 +36,8 @@ github.com/gabriel-vasile/mimetype v1.4.17 h1:asIKbm1+9cHXIqSH3c0TgmSTXocBxqpOAu
 github.com/gabriel-vasile/mimetype v1.4.17/go.mod h1:3oFFwxX8kTklZwzIl2aQEDZT0lKY8xH92ST88bAwba4=
 github.com/gmb-lib/go-authbyte v0.56.0 h1:JW396Gv2GOJ4ZIRrGkhrPKsHqqwRLgHiZYcVzx+lG6M=
 github.com/gmb-lib/go-authbyte v0.56.0/go.mod h1:yVRdtc3v97dy69wPC3Tyn613RK7kK2gn6ajLIlRa3KU=
-github.com/gmb-lib/go-platform-kit v1.18.0 h1:OlSA69+KTsQQMGmofvpIgYehfqkhL0FO0RQwExoY7bY=
-github.com/gmb-lib/go-platform-kit v1.18.0/go.mod h1:4B8R7xZTYUg5GR0PKeQXdv+mRcA2iMJmtO1cHILFtP4=
+github.com/gmb-lib/go-platform-kit v1.20.0 h1:t3Wj3P5/g2n61/KEX1ryNpUHJxquHoReIHnHeHfVgiU=
+github.com/gmb-lib/go-platform-kit v1.20.0/go.mod h1:4B8R7xZTYUg5GR0PKeQXdv+mRcA2iMJmtO1cHILFtP4=
 github.com/gmb-lib/go-sec-events v1.5.0 h1:EMIbhBy8kXEFCAP9RmVIWEXXW89z9Sre6MxNgiG6ycA=
 github.com/gmb-lib/go-sec-events v1.5.0/go.mod h1:9SGlvCIZmV7EsYcfIbZe1PqqhD+qylDN45Q/k0Iijfs=
 github.com/go-jose/go-jose/v4 v4.1.9 h1:pKfeQkig1NmgK4hJrZYXLEYURXfoJB61Larw0uIW4gY=

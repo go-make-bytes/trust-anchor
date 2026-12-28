@@ -10,6 +10,8 @@ import (
 // empty address would silently select a weaker snapshot store.
 func TestAMissingDatabaseAddressFileStopsTheStart(t *testing.T) {
 	t.Setenv("TRUST_STORE_DSN_FILE", filepath.Join(t.TempDir(), "absent"))
+	// The file never comes: nothing to wait for.
+	t.Setenv("SECRET_FILE_WAIT", "0")
 
 	err := boundForFileSecrets(t).Validate(nil)
 	if err == nil || !strings.Contains(err.Error(), "TRUST_STORE_DSN_FILE") {
