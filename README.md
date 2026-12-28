@@ -353,6 +353,8 @@ The default bundle contains only anchors whose key your certificate parser will 
 
 ## Configuration
 
+`SECRET_FILE_WAIT` (default `30s`, `0` turns it off) is how long the start waits for a file named by a `<NAME>_FILE` variable that is missing or empty.
+
 Server, logging, metrics and tracing settings are the framework's base configuration — `SERVER_URLS`, `ENVIRONMENT`, `SERVICE_NAME` (required), `LOG_LEVEL` / `LOG_FORMAT`, `METRICS_ENABLED` / `METRICS_PATH` / `METRICS_TRUSTED_IPS`, `OTEL_EXPORTER_OTLP_ENDPOINT` and the other standard `OTEL_*` variables. The service's own settings:
 
 | Env var | Default | Meaning |
