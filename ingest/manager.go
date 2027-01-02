@@ -3,6 +3,7 @@ package ingest
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"sort"
 	"sync"
@@ -384,6 +385,10 @@ func (m *Manager) sweep(ctx context.Context) {
 	}
 }
 
+// ErrNoPendingAnchor is ApprovePending's answer for a fingerprint that is not
+// in the pending set; every other error is a failure of the service.
+var ErrNoPendingAnchor = errors.New("ingest: no pending anchor")
+
 // ApprovePending approves a held addition by certificate fingerprint: the
 // anchor moves from the pending set into its territory's served anchors in a
 // new persisted snapshot.
@@ -404,7 +409,7 @@ func (m *Manager) ApprovePending(ctx *azugo.Context, fingerprint, actor string) 
 		}
 	}
 	if idx < 0 {
-		return nil, fmt.Errorf("ingest: no pending anchor with fingerprint %s", fingerprint)
+		return nil, fmt.Errorf("%w with fingerprint %s", ErrNoPendingAnchor, fingerprint)
 	}
 
 	next, err := cloneSnapshot(cur)

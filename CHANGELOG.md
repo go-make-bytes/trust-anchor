@@ -3,6 +3,16 @@
 Notable changes to this service, newest first, per release. This file is written for whoever
 runs the service or integrates against it.
 
+## v0.9.4
+
+- **A `qscdOnly` value that is not a boolean is refused** with `422`. Until now it was read as `false`, so a mistyped
+  value was answered with the wider bundle. Accepted: `true`, `on`, `1`, `false`, `off`, `0`, in any letter case;
+  empty still means `false`.
+  **What to do:** a caller that sends another value for `false` has to send one of these.
+- **An approval that cannot be saved answers `500`, not `404`,** and no longer returns the store's error text; the
+  cause is in the service log. `404` now means only that no pending anchor has that fingerprint. Before the first
+  snapshot the approval answers `503`, as the reads do.
+
 ## v0.9.3
 
 - **One request that goes away no longer costs the others their sign-in.** When the request that

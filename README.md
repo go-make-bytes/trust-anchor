@@ -94,18 +94,18 @@ Two anonymous probes plus a token-guarded `/v1` API. Every `/v1` route enforces 
 | `GET /v1/anchors` | `trust:read` | Filtered **PEM bundle** (`application/x-pem-file`). Strong `ETag` = snapshot id; honours `If-None-Match` (returns 304). Exposes `X-Trust-Snapshot` and `X-Trust-Stale` headers |
 | `GET /v1/anchors.json` | `trust:read` | Same filters — base64-DER certificates plus TSP/service metadata, qualifications, fingerprints, the key named as `keyAlgorithm` / `curve` (`rsa` · `rsassa-pss` · `ecdsa` + `P-256` … `brainpoolP256r1` … · `ed25519`), and `type` / `useCases` / `tlSequence` where set |
 | `GET /v1/snapshot` | `trust:read` | Snapshot summary + diff vs the previous snapshot + pending set + `advertisedOj` + active bootstrap summary (`ojReference`, fingerprints) + `internalCount`. Per territory: `anchorCount`; `heldCount` — anchors in the snapshot that the default bundle leaves out because their key is not one every consumer parses (served with `keys=all`); and the services the list declares that became no anchor at all — `skippedCount` plus a `skipped` list naming each (provider, service, `reason`, fingerprint, and the key algorithm / curve when readable) |
-| `POST /v1/pending/{fingerprint}/approve` | `trust:admin` | Approve a held addition (hold activation mode) |
+| `POST /v1/pending/{fingerprint}/approve` | `trust:admin` | Approve a held addition (hold activation mode). `404` when no pending anchor has that fingerprint, `503` before the first snapshot, `500` when the approval cannot be saved — the anchor stays pending, and the cause is in the service log, not in the answer |
 | `POST /v1/refresh` | `trust:admin` | Re-read the operator-declared source (applied even when the trusted-list upstream is unreachable), then run an immediate ingestion cycle. Answers `200` with a per-half report — the declared outcome and the cycle outcome stated separately, and `snapshot` always the id being served. `502` only when nothing has ever been served and the cycle failed |
 
 **Bundle filters** (shared by both `/v1/anchors*` routes, all optional):
 
 - `territory=DE,FR` — comma-separated ISO 3166-1 alpha-2 codes; default all.
 - `use=signature | authentication | seal | website` — mapped from the service's `AdditionalServiceInformation` URIs (`ForeSignatures` / `ForeSeals` / `ForWebSiteAuthentication`, [ETSI TS 119 612 V2.4.1 §5.5.9.4]); a service with no such qualifier is included in **all** uses (the TS 119 612 default). `authentication` is served as an alias of `signature` (eID authentication certificates chain to the same CA/QC services, and TS 119 612 defines no distinct authentication qualifier). `website` maps the QWAC qualifier.
-- `qscdOnly=true` — restrict to `QCWithQSCD`-qualified services.
+- `qscdOnly=true` — restrict to `QCWithQSCD`-qualified services. Takes `true`, `on` or `1`, and `false`, `off` or `0`, in any letter case; absent or empty means `false`.
 - `type=<eudi-anchor-type>` — **additive** filter selecting a typed EUDI anchor (see [The internal trust source](#the-internal-trust-source--operator-declared-eudi-anchors)); omitted means legacy untyped CA/QC anchors only. Unknown values are rejected (fail closed).
 - `keys=common | all` — which public keys the bundle may contain. **`common` (the default)** serves only anchors whose key every mainstream X.509 stack parses: RSA (including keys identified as RSASSA-PSS), ECDSA on the NIST P-curves, Ed25519. **`all`** adds the **held** anchors — trusted-list services whose certificate is fine but whose key is on another curve (the **Brainpool** family German providers use), which this service stores and describes without interpreting the key. The default exists because a consumer whose certificate parser refuses one key typically rejects the whole bundle; ask for `all` only from a consumer that either parses those keys or tolerates the ones it cannot. The rule is by key identifiers, not by any one parser's behaviour. Unknown values are rejected.
 
-An unknown `use`, `type` or `keys` value returns a 422 validation error; a request before the first snapshot exists returns 503.
+An unknown `use`, `type`, `keys` or `qscdOnly` value returns a 422 validation error; a request before the first snapshot exists returns 503.
 
 ---
 

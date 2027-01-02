@@ -35,13 +35,17 @@ func (r *router) bundleQuery(ctx *azugo.Context) (territories []string, use stri
 		ctx.Error(azugo.ParamInvalidError{Name: "type", Tag: "oneof"})
 		return nil, "", false, "", "", false
 	}
-	q, err := ctx.Query.BoolOptional("qscdOnly")
-	if err != nil {
-		ctx.Error(azugo.ParamInvalidError{Name: "qscdOnly", Tag: "bool", Err: err})
-		return nil, "", false, "", "", false
-	}
-	if q != nil {
-		qscdOnly = *q
+	// Read as text: the framework's BoolOptional takes anything it does not
+	// know as false, which here would widen the bundle without saying so.
+	if q := ctx.Query.StringOptional("qscdOnly"); q != nil {
+		switch strings.ToLower(*q) {
+		case "true", "on", "1":
+			qscdOnly = true
+		case "false", "off", "0":
+		default:
+			ctx.Error(azugo.ParamInvalidError{Name: "qscdOnly", Tag: "bool"})
+			return nil, "", false, "", "", false
+		}
 	}
 	if k := ctx.Query.StringOptional("keys"); k != nil {
 		keys = *k

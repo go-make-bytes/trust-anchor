@@ -1,8 +1,12 @@
 package routes
 
 import (
-	"azugo.io/azugo"
+	"errors"
 
+	"azugo.io/azugo"
+	"go.uber.org/zap"
+
+	"github.com/go-make-bytes/trust-anchor/ingest"
 	"github.com/go-make-bytes/trust-anchor/routes/response"
 )
 
@@ -16,17 +20,28 @@ import (
 // @failure 401 {empty} "Unauthorized"
 // @failure 403 {empty} "Forbidden"
 // @failure 404 string string "No such pending anchor"
+// @failure 500 string string "The approval could not be saved; the anchor stays pending"
+// @failure 503 string string "No trust snapshot loaded yet"
 // @resource Governance
 // @route /v1/pending/{fingerprint}/approve [post].
 func (r *router) approvePending(ctx *azugo.Context) {
 	if !r.requireScope(ctx, "admin") {
 		return
 	}
+	if r.snapshotForServing(ctx) == nil {
+		return
+	}
 	fingerprint := ctx.Params.String("fingerprint")
 
 	snap, err := r.Manager().ApprovePending(ctx, fingerprint, ctx.User().ID())
-	if err != nil {
+	if errors.Is(err, ingest.ErrNoPendingAnchor) {
 		ctx.Error(notFoundError{err})
+		return
+	}
+	if err != nil {
+		// The answer is a bare 500: the store's own words go to the log only.
+		ctx.Log().Error("approval of a pending anchor failed", zap.Error(err))
+		ctx.Error(err)
 		return
 	}
 	ctx.JSON(&response.Approved{Snapshot: snap.ID, Fingerprint: fingerprint})
