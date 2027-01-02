@@ -25,14 +25,20 @@ this directory is the operator-managed set that ships with the service.
    ./build-lotl-signers.sh --verify
    ```
 
-   `--verify` re-reads the DSS page and fails if any signer is not present there.
+   `--verify` re-reads the DSS page and fails if any signer is not present there. If the page cannot be
+   read, it only warns, skips the cross-check and still exits successfully — read its output.
 5. Review the diff and commit.
 
 ## How the running service picks it up
 
 The image bakes this set in and defaults `LOTL_BOOTSTRAP_CERTS_PATH` to it, so a normal deploy needs no
-trust configuration. To apply a newer set *before* a new image is built, mount the updated
-`lotl-signers.yaml` and point `LOTL_BOOTSTRAP_CERTS_PATH` at it.
+trust configuration. The service reads the file **only when its store holds no signer set**, that is at
+first install. On an existing store neither a newer image nor a mounted `lotl-signers.yaml` changes
+anything: signers added to it are not picked up, and signers removed from it stay pinned.
+
+To apply a newer set, start the service on a **new, empty store** with the new image, or with the updated
+file mounted and `LOTL_BOOTSTRAP_CERTS_PATH` pointing at it. The steps, and what an empty store costs,
+are in [the main README](../README.md#trust-model-and-bootstrap).
 
 ## Provenance of the current set
 
